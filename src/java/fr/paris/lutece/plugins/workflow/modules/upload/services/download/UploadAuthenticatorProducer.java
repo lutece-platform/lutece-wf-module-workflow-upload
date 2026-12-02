@@ -33,20 +33,68 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.upload.services.download;
 
+import org.apache.commons.lang3.StringUtils;
+import org.eclipse.microprofile.config.ConfigProvider;
+
+import fr.paris.lutece.portal.service.util.CryptoService;
 import fr.paris.lutece.util.signrequest.AbstractPrivateKeyAuthenticator;
 import fr.paris.lutece.util.signrequest.cdi.AbstractSignRequestAuthenticatorProducer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Named;
 
+/**
+ * Produces the authenticator that signs the download links of the uploaded files.
+ * <p>
+ * The key of the signature is cfg.privateKey when the site sets one. Otherwise, and for the former public default
+ * "wkFileDownload", it is derived from the secret key of the site (CryptoService): it is never a value anyone can read
+ * in the sources, and all the instances of a site share it.
+ */
 @ApplicationScoped
 public class UploadAuthenticatorProducer extends AbstractSignRequestAuthenticatorProducer
 {
-	@Produces
+    static final String LEGACY_PUBLIC_PRIVATE_KEY = "wkFileDownload";
+    private static final String CONFIG_PRIVATE_KEY = ".cfg.privateKey";
+    private static final String PREFIX_REQUEST_AUTHENTICATION = "workflow-upload.requestAuthentication";
+
+    @Produces
     @ApplicationScoped
-    @Named( "workflow-upload.requestAuthentication" )
+    @Named( PREFIX_REQUEST_AUTHENTICATION )
     public AbstractPrivateKeyAuthenticator produceUploadRequestAuthenticator( )
     {
-		return (AbstractPrivateKeyAuthenticator) produceRequestAuthenticator( "workflow-upload.requestAuthentication" );
+        AbstractPrivateKeyAuthenticator authenticator = (AbstractPrivateKeyAuthenticator) produceRequestAuthenticator( PREFIX_REQUEST_AUTHENTICATION );
+        String strConfiguredKey = ConfigProvider.getConfig( ).getOptionalValue( PREFIX_REQUEST_AUTHENTICATION + CONFIG_PRIVATE_KEY, String.class )
+                .orElse( null );
+
+        authenticator.setPrivateKey( resolvePrivateKey( strConfiguredKey, PREFIX_REQUEST_AUTHENTICATION ) );
+
+        return authenticator;
+    }
+
+    /**
+     * Gives the key of the signatures of an authenticator: the key the site configured, or a key derived from the
+     * secret key of the site when it configured none or kept the former public default.
+     *
+     * @param strConfiguredKey
+     *            the configured key
+     * @param strConfigPrefix
+     *            the configuration prefix of the authenticator
+     * @return the key
+     */
+    static String resolvePrivateKey( String strConfiguredKey, String strConfigPrefix )
+    {
+        return isPublicKey( strConfiguredKey ) ? CryptoService.hmacSHA256( strConfigPrefix ) : strConfiguredKey;
+    }
+
+    /**
+     * Tells whether a configured key cannot sign anything: none, or the default the module used to ship.
+     *
+     * @param strConfiguredKey
+     *            the configured key
+     * @return true if the key is missing or public
+     */
+    static boolean isPublicKey( String strConfiguredKey )
+    {
+        return StringUtils.isBlank( strConfiguredKey ) || LEGACY_PUBLIC_PRIVATE_KEY.equals( strConfiguredKey.trim( ) );
     }
 }
