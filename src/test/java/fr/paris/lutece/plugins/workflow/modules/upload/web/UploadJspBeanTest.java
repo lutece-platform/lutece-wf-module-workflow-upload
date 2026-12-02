@@ -105,7 +105,8 @@ public class UploadJspBeanTest extends LuteceTestCase
 
     /**
      * A return URL of the application written without the default port of its scheme (the address of the browser, https://host/context/...) is kept,
-     * although the base URL of the application carries the port (https://host:443/context/...)
+     * whether the base URL of the application carries the port (https://host:443/context/..., lutece-core before LUT-35760) or not: it is returned as
+     * the base URL writes it
      */
     @Test
     public void testGetSafeReturnUrlWithoutDefaultHttpsPort( )
@@ -127,7 +128,7 @@ public class UploadJspBeanTest extends LuteceTestCase
         request.setServerName( "p30.example" );
         request.setContextPath( "/lutece" );
         String strBaseUrl = AppPathService.getBaseUrl( request );
-        assertTrue( strBaseUrl.startsWith( "https://p30.example:443/" ), strBaseUrl );
+        assertTrue( strBaseUrl.startsWith( "https://p30.example:443/" ) || strBaseUrl.startsWith( "https://p30.example/" ), strBaseUrl );
         String strBrowserUrl = strBaseUrl.replace( ":443/", "/" ) + "jsp/admin/plugins/forms/ManageDirectoryFormResponseDetails.jsp?id_form_response=1";
 
         assertEquals( strBaseUrl + "jsp/admin/plugins/forms/ManageDirectoryFormResponseDetails.jsp?id_form_response=1",
