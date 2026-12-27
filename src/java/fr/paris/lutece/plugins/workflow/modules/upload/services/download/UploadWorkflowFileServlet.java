@@ -37,7 +37,8 @@ import fr.paris.lutece.portal.business.file.File;
 import fr.paris.lutece.portal.business.file.FileHome;
 import fr.paris.lutece.portal.business.physicalfile.PhysicalFile;
 import fr.paris.lutece.portal.business.physicalfile.PhysicalFileHome;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -54,6 +55,7 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 public class UploadWorkflowFileServlet extends HttpServlet
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * Generated serial Id
      */
@@ -88,7 +90,7 @@ public class UploadWorkflowFileServlet extends HttpServlet
             if ( !isRequestAuthenticated( request ) )
             {
             	String errorMessage = LOG_UNAUTHENTICATED_REQUEST;
-                AppLogService.error( errorMessage );
+                LOGGER.error( errorMessage );
                 throw new ServletException( errorMessage );
             }
 
@@ -97,7 +99,7 @@ public class UploadWorkflowFileServlet extends HttpServlet
             if ( file == null )
             {
             	String errorMessage = LOG_UNKNOWN_ID_RESPONSE + strIdFile;
-                AppLogService.error( errorMessage );
+                LOGGER.error( errorMessage );
                 throw new ServletException( errorMessage );
             }
 
@@ -121,13 +123,13 @@ public class UploadWorkflowFileServlet extends HttpServlet
             }
             catch( IOException e )
             {
-                AppLogService.error( e.getStackTrace( ), e );
+                LOGGER.error( "Unable to send the file {}", nIdFile, e );
             }
         }
         else
         {
         	String errorMessage = LOG_WRONG_ID_RESPONSE + strIdFile;
-            AppLogService.error( errorMessage );
+            LOGGER.error( errorMessage );
             throw new ServletException( errorMessage );
         }
     }

@@ -39,7 +39,8 @@ import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.upload.MultipartItem;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.filesystem.UploadUtil;
 
 import org.apache.commons.lang3.StringUtils;
@@ -65,6 +66,7 @@ import jakarta.servlet.http.HttpSession;
 @Named( TaskUploadAsynchronousUploadHandler.BEAN_TASK_ASYNCHRONOUS_UPLOAD_HANDLER )
 public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUploadHandler
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String PREFIX_ENTRY_ID = "upload_value_";
     private static final String HANDLER_NAME = "taskUploadAsynchronousUploadHandler";
 
@@ -213,7 +215,7 @@ public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUpl
             }
             catch( IOException e )
             {
-            	AppLogService.error( e.getMessage( ), e );
+            	LOGGER.error( e.getMessage( ), e );
             }
         }
     }
@@ -326,7 +328,7 @@ public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUpl
             }
             catch ( IOException e )
             {
-                AppLogService.error( "Unable to delete uploaded file " + fileItem.getName( ), e );
+                LOGGER.error( "Unable to delete an uploaded file", e );
             }
         }
     }
