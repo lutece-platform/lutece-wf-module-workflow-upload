@@ -182,7 +182,7 @@ public class UploadMarkerProvider implements IMarkerProvider
         }
         catch( JsonProcessingException e )
         {
-            LOGGER.error( "JSON parsing failed", e );
+            LOGGER.error( "The files of the task cannot be read in the task information: {}", e.getClass( ).getSimpleName( ) );
         }
         sbHtml.append( "</ul>" );
 

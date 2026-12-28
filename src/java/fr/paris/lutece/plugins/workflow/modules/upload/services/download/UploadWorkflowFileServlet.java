@@ -64,7 +64,7 @@ public class UploadWorkflowFileServlet extends HttpServlet
     // Other constants
     private static final String LOG_UNKNOWN_ID_RESPONSE = "Calling Workflow Upload file servlet with unknown id file : ";
     private static final String LOG_WRONG_ID_RESPONSE = "Calling Workflow Upload file servlet with wrong format for parameter "
-            + DownloadFileService.PARAMETER_ID_FILE + " : ";
+            + DownloadFileService.PARAMETER_ID_FILE;
     private static final String LOG_UNAUTHENTICATED_REQUEST = "Calling Workflow Upload file servlet with unauthenticated request";
 
     /**
@@ -90,7 +90,7 @@ public class UploadWorkflowFileServlet extends HttpServlet
             if ( !isRequestAuthenticated( request ) )
             {
             	String errorMessage = LOG_UNAUTHENTICATED_REQUEST;
-                LOGGER.error( errorMessage );
+                LOGGER.info( errorMessage );
                 throw new ServletException( errorMessage );
             }
 
@@ -98,8 +98,8 @@ public class UploadWorkflowFileServlet extends HttpServlet
 
             if ( file == null )
             {
-            	String errorMessage = LOG_UNKNOWN_ID_RESPONSE + strIdFile;
-                LOGGER.error( errorMessage );
+            	String errorMessage = LOG_UNKNOWN_ID_RESPONSE + nIdFile;
+                LOGGER.debug( errorMessage );
                 throw new ServletException( errorMessage );
             }
 
@@ -128,8 +128,8 @@ public class UploadWorkflowFileServlet extends HttpServlet
         }
         else
         {
-        	String errorMessage = LOG_WRONG_ID_RESPONSE + strIdFile;
-            LOGGER.error( errorMessage );
+        	String errorMessage = LOG_WRONG_ID_RESPONSE;
+            LOGGER.debug( errorMessage );
             throw new ServletException( errorMessage );
         }
     }

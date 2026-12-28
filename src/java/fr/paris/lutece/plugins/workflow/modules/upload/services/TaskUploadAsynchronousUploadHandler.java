@@ -215,7 +215,7 @@ public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUpl
             }
             catch( IOException e )
             {
-            	LOGGER.error( e.getMessage( ), e );
+            	LOGGER.error( "Unable to delete an uploaded file", e );
             }
         }
     }
