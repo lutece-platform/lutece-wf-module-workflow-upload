@@ -150,8 +150,9 @@ public class UploadTaskComponent extends AbstractTaskComponent
             nNumberSize = Integer.valueOf( strMaxSizeFile );
             nNumberFile = Integer.valueOf( strMaxFile );
         }
-        catch( Exception e )
+        catch( NumberFormatException e )
         {
+            // told to the administrator below: a number that is not read stays at -1
         }
 
         String strMessageError = StringUtils.EMPTY;
