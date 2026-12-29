@@ -37,10 +37,12 @@ import fr.paris.lutece.portal.business.file.File;
 import fr.paris.lutece.portal.business.file.FileHome;
 import fr.paris.lutece.portal.business.physicalfile.PhysicalFile;
 import fr.paris.lutece.portal.business.physicalfile.PhysicalFileHome;
+import fr.paris.lutece.portal.service.security.SecurityRefusalLog;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -61,14 +63,12 @@ public class UploadWorkflowFileServlet extends HttpServlet
      */
     private static final long serialVersionUID = -3589685443968252550L;
 
-    // Other constants
-    private static final String LOG_UNKNOWN_ID_RESPONSE = "Calling Workflow Upload file servlet with unknown id file : ";
-    private static final String LOG_WRONG_ID_RESPONSE = "Calling Workflow Upload file servlet with wrong format for parameter "
-            + DownloadFileService.PARAMETER_ID_FILE;
-    private static final String LOG_UNAUTHENTICATED_REQUEST = "Calling Workflow Upload file servlet with unauthenticated request";
+    private static final String TARGET = "UploadWorkflowFileServlet";
 
     /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods. A request that cannot be served gets the status of its error: 400 when
+     * the id of the file is not a number, 403 when the link is not signed or expired, 404 when the file does not exist. The signature is checked before the
+     * file is read: a refused link does not tell whether the file exists.
      *
      * @param request
      *            servlet request
@@ -81,58 +81,80 @@ public class UploadWorkflowFileServlet extends HttpServlet
      */
     protected void processRequest( HttpServletRequest request, HttpServletResponse httpResponse ) throws ServletException, IOException
     {
+        int nIdFile = getIdFile( request );
+
+        if ( nIdFile < 0 )
+        {
+            LOGGER.debug( "Workflow upload file servlet: the parameter {} is not the id of a file", DownloadFileService.PARAMETER_ID_FILE );
+            httpResponse.sendError( HttpServletResponse.SC_BAD_REQUEST );
+            return;
+        }
+
+        if ( !isRequestAuthenticated( request ) )
+        {
+            SecurityRefusalLog.log( SecurityRefusalLog.EVENT_FILE_DENIED, SecurityRefusalLog.REASON_NOT_ALLOWED, SecurityRefusalLog.frontOfficeAccount( request ),
+                    request, TARGET );
+            httpResponse.sendError( HttpServletResponse.SC_FORBIDDEN );
+            return;
+        }
+
+        File file = FileHome.findByPrimaryKey( nIdFile );
+        PhysicalFile physicalFile = file == null || file.getPhysicalFile( ) == null ? null
+                : PhysicalFileHome.findByPrimaryKey( file.getPhysicalFile( ).getIdPhysicalFile( ) );
+
+        if ( physicalFile == null || physicalFile.getValue( ) == null )
+        {
+            LOGGER.debug( "Workflow upload file servlet: the file {} or its content does not exist", nIdFile );
+            httpResponse.sendError( HttpServletResponse.SC_NOT_FOUND );
+            return;
+        }
+
+        httpResponse.setHeader( "Content-Disposition", "attachment; filename=\"" + getSafeFileName( file.getTitle( ) ) + "\";" );
+        httpResponse.setHeader( "Content-type", file.getMimeType( ) );
+        httpResponse.addHeader( "Content-Encoding", "UTF-8" );
+        httpResponse.addHeader( "Pragma", "public" );
+        httpResponse.addHeader( "Expires", "0" );
+        httpResponse.addHeader( "Cache-Control", "must-revalidate,post-check=0,pre-check=0" );
+
+        try
+        {
+            OutputStream os = httpResponse.getOutputStream( );
+            os.write( physicalFile.getValue( ) );
+            // We do not close the output stream in finaly clause because it is
+            // the response stream,
+            // and an error message needs to be displayed if an exception occurs
+            os.close( );
+        }
+        catch( IOException e )
+        {
+            // the browser closed the connection
+            LOGGER.debug( "The file {} could not be sent: {}", nIdFile, e.getClass( ).getSimpleName( ) );
+        }
+    }
+
+    /**
+     * Reads the id of the file
+     *
+     * @param request
+     *            the request
+     * @return the id, -1 if the parameter is missing, is not a number or is too large
+     */
+    private static int getIdFile( HttpServletRequest request )
+    {
         String strIdFile = request.getParameter( DownloadFileService.PARAMETER_ID_FILE );
+        return StringUtils.isNumeric( strIdFile ) ? NumberUtils.toInt( strIdFile, -1 ) : -1;
+    }
 
-        if ( !StringUtils.isEmpty( strIdFile ) && StringUtils.isNumeric( strIdFile ) )
-        {
-            int nIdFile = Integer.parseInt( strIdFile );
-
-            if ( !isRequestAuthenticated( request ) )
-            {
-            	String errorMessage = LOG_UNAUTHENTICATED_REQUEST;
-                LOGGER.info( errorMessage );
-                throw new ServletException( errorMessage );
-            }
-
-            File file = FileHome.findByPrimaryKey( nIdFile );
-
-            if ( file == null )
-            {
-            	String errorMessage = LOG_UNKNOWN_ID_RESPONSE + nIdFile;
-                LOGGER.debug( errorMessage );
-                throw new ServletException( errorMessage );
-            }
-
-            PhysicalFile physicalFile = PhysicalFileHome.findByPrimaryKey( file.getPhysicalFile( ).getIdPhysicalFile( ) );
-
-            httpResponse.setHeader( "Content-Disposition", "attachment; filename=\"" + file.getTitle( ) + "\";" );
-            httpResponse.setHeader( "Content-type", file.getMimeType( ) );
-            httpResponse.addHeader( "Content-Encoding", "UTF-8" );
-            httpResponse.addHeader( "Pragma", "public" );
-            httpResponse.addHeader( "Expires", "0" );
-            httpResponse.addHeader( "Cache-Control", "must-revalidate,post-check=0,pre-check=0" );
-
-            try
-            {
-                OutputStream os = httpResponse.getOutputStream( );
-                os.write( physicalFile.getValue( ) );
-                // We do not close the output stream in finaly clause because it is
-                // the response stream,
-                // and an error message needs to be displayed if an exception occurs
-                os.close( );
-            }
-            catch( IOException e )
-            {
-                // the browser closed the connection
-                LOGGER.debug( "The file {} could not be sent: {}", nIdFile, e.getClass( ).getSimpleName( ) );
-            }
-        }
-        else
-        {
-        	String errorMessage = LOG_WRONG_ID_RESPONSE;
-            LOGGER.debug( errorMessage );
-            throw new ServletException( errorMessage );
-        }
+    /**
+     * The file name written in the header: no quote, backslash nor line break of the name sent by the user
+     *
+     * @param strFileName
+     *            the stored file name
+     * @return the name to write in the header
+     */
+    private static String getSafeFileName( String strFileName )
+    {
+        return StringUtils.defaultString( strFileName ).replaceAll( "[\"\\\\\\r\\n]", "_" );
     }
 
     /**
@@ -189,7 +211,7 @@ public class UploadWorkflowFileServlet extends HttpServlet
      *            the HTTP request
      * @return {@code true} if the request is authenticated, {@code false} otherwise
      */
-    private boolean isRequestAuthenticated( HttpServletRequest request )
+    boolean isRequestAuthenticated( HttpServletRequest request )
     {
         return RequestAuthenticationService.getRequestAuthenticator( ).isRequestAuthenticated( request );
     }
