@@ -33,6 +33,9 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.upload.services;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import fr.paris.lutece.plugins.workflow.modules.upload.business.file.IUploadFileDAO;
 import fr.paris.lutece.plugins.workflow.modules.upload.business.task.TaskUploadConfig;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
@@ -60,6 +63,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @Named( "workflow-upload.taskUpload" )
 public class TaskUpload extends Task
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The Constant BEAN_UPLOAD_CONFIG_SERVICE. */
     public static final String BEAN_UPLOAD_CONFIG_SERVICE = "workflow-upload.taskUploadConfigService";
     private static final String PARAMETER_UPLOAD_VALUE = "upload_value";
@@ -91,6 +95,12 @@ public class TaskUpload extends Task
     @Override
     public void processTask( int nIdResourceHistory, HttpServletRequest request, Locale locale )
     {
+        if ( request == null )
+        {
+            // automatic action: nobody has uploaded a file
+            LOGGER.debug( "Workflow task {}: no request, no file is added to the history {}", getId( ), nIdResourceHistory );
+            return;
+        }
         String strUploadValue = PARAMETER_UPLOAD_VALUE + "_" + this.getId( );
 
         List<MultipartItem> listFiles = _taskUploadAsynchronousUploadHandler.getListUploadedFiles( strUploadValue, request.getSession( ) );
