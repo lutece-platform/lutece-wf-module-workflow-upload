@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.upload.services;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.asynchronousupload.service.AbstractAsynchronousUploadHandler;
 import fr.paris.lutece.plugins.workflow.modules.upload.business.task.TaskUploadConfig;
 import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
@@ -215,7 +216,7 @@ public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUpl
             }
             catch( IOException e )
             {
-            	LOGGER.error( "Unable to delete an uploaded file", e );
+            	LOGGER.error( "The temporary file of an uploaded file cannot be deleted", RepeatedErrorLog.withoutMessages( e ) );
             }
         }
     }
@@ -328,7 +329,7 @@ public class TaskUploadAsynchronousUploadHandler extends AbstractAsynchronousUpl
             }
             catch ( IOException e )
             {
-                LOGGER.error( "Unable to delete an uploaded file", e );
+                LOGGER.error( "The temporary file of an uploaded file cannot be deleted", RepeatedErrorLog.withoutMessages( e ) );
             }
         }
     }

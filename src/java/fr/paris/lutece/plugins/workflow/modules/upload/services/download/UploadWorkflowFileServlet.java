@@ -123,7 +123,8 @@ public class UploadWorkflowFileServlet extends HttpServlet
             }
             catch( IOException e )
             {
-                LOGGER.error( "Unable to send the file {}", nIdFile, e );
+                // the browser closed the connection
+                LOGGER.debug( "The file {} could not be sent: {}", nIdFile, e.getClass( ).getSimpleName( ) );
             }
         }
         else
