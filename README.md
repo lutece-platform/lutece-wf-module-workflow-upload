@@ -11,7 +11,9 @@
 
 ## Usage
 
+## Automatic actions
 
+An automatic action has no request and no current user. The upload task then adds no file and the action goes on.
 
 
 [Maven documentation and reports](http://dev.lutece.paris.fr/plugins/module-workflow-upload/)

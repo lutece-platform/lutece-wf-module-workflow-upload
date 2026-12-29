@@ -24,6 +24,9 @@
                     stay text).
                 </p>
             </subsection>
+            <subsection name="Automatic actions">
+                <p>An automatic action has no request and no current user. The upload task then adds no file and the action goes on.</p>
+            </subsection>
         </section>
     </body>
 </document>
