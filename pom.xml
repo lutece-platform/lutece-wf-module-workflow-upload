@@ -1,18 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-
     <parent>
         <artifactId>lutece-global-pom</artifactId>
         <groupId>fr.paris.lutece.tools</groupId>
         <version>8.1.0</version>
     </parent>
-
     <modelVersion>4.0.0</modelVersion>
     <groupId>fr.paris.lutece.plugins</groupId>
     <artifactId>module-workflow-upload</artifactId>
     <packaging>lutece-plugin</packaging>
-    <version>2.1.0-beta-01</version>
     <name>Lutece module workflow upload</name>
-
+    <version>2.1.0</version>
+    <scm>
+        <connection>scm:git:https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</connection>
+        <developerConnection>scm:git:https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</url>
+    </scm>
     <repositories>
         <repository>
             <id>lutece</id>
@@ -21,7 +25,6 @@
             <layout>default</layout>
         </repository>
     </repositories>
-
     <dependencies>
         <dependency>
             <groupId>fr.paris.lutece</groupId>
@@ -41,7 +44,6 @@
             <version>[2.1.0-beta-01,)</version>
             <type>lutece-plugin</type>
         </dependency>
-       
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>library-signrequest</artifactId>
@@ -53,19 +55,11 @@
             <artifactId>library-lutece-unit-testing</artifactId>
             <type>jar</type>
             <scope>test</scope>
-        </dependency>          
+        </dependency>
     </dependencies>
-
     <properties>
         <componentName>Module Workflow Upload </componentName>
         <jiraProjectName>MWUPLOAD</jiraProjectName>
         <jiraComponentId>13457</jiraComponentId>
     </properties>
-	
-	<scm>
-        <connection>scm:git:https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</connection>
-        <developerConnection>scm:git:https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</developerConnection>
-        <url>https://github.com/lutece-platform/lutece-wf-module-workflow-upload.git</url>
-        <tag>HEAD</tag>
-	</scm>
 </project>
